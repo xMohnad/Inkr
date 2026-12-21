@@ -9,7 +9,6 @@ from textual.binding import Binding
 from textual.containers import Center, Container, Horizontal, Middle
 from textual.screen import ModalScreen
 from textual.widgets import Button, DataTable, Footer, Header, Input, Label, ProgressBar, Static
-from textual_fspicker import SelectDirectory
 from typing_extensions import override
 
 from pyinkr import fonts
@@ -261,80 +260,3 @@ class FontsScreen(ModalScreen[None]):
         if action == "import" and not (self.app.font_faces and self._usages):
             return None
         return True
-
-
-class PickFolderScreen(ModalScreen[Path | None]):
-    """A modal screen for picking a folder."""
-
-    BINDINGS: ClassVar[list[BindingType]] = [
-        Binding("escape", "dismiss", "Cancel"),
-        Binding("s", "save", "Save"),
-        Binding("p", "browse", "Browse"),
-    ]
-
-    def __init__(
-        self,
-        value: str | None = None,
-        title: str | None = None,
-        placeholder: str = "Path to a folder...",
-        name: str | None = None,
-        id: str | None = None,
-        classes: str | None = None,
-    ) -> None:
-        """Initialize the folder picker."""
-        super().__init__(name=name, id=id, classes=classes)
-        self._value: str | None = value
-        self._title: str | None = title
-        self._placeholder: str = placeholder
-
-    @override
-    def compose(self) -> ComposeResult:
-        yield Header()
-        with Container() as container:
-            container.border_title = self._title
-            with Horizontal(id="folder-row"):
-                yield Input(
-                    value=self._value,
-                    placeholder=self._placeholder,
-                    id="folder-input",
-                )
-                yield Button("Browse", id="browse-btn")
-            with Horizontal(id="action-row"):
-                yield Button("Save", variant="primary", id="save-btn")
-                yield Button("Cancel", id="cancel-btn", action="screen.dismiss")
-        yield Footer()
-
-    @on(Button.Pressed, "#browse-btn")
-    @work(exclusive=True)
-    async def action_browse(self) -> None:
-        """Open folder picker."""
-        folder_input = self.query_one("#folder-input", Input)
-        value = folder_input.value.strip()
-        location = Path(value if value else ".").expanduser()
-
-        if location.is_file():
-            location = location.parent
-
-        while not location.exists() and location != location.parent:
-            location = location.parent
-
-        if not location.exists():
-            location = Path(".")
-
-        if path := await self.app.push_screen_wait(SelectDirectory(location=location)):
-            folder_input.value = str(path)
-
-    @on(Button.Pressed, "#save-btn")
-    @on(Input.Submitted, "#folder-input")
-    def action_save(self) -> None:
-        """Dismiss with the selected folder."""
-        folder_input = self.query_one("#folder-input", Input)
-        value = folder_input.value.strip()
-        path = Path(value).expanduser() if value else None
-
-        if not path or not path.is_dir():
-            folder_input.add_class("-invalid")
-            self.notify("Please enter a valid folder path.", severity="error")
-            return
-
-        self.dismiss(path)

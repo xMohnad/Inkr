@@ -108,8 +108,7 @@ ChecklistView {
 EditScreen,
 DelayScreen,
 ProgressBarScreen,
-FontsScreen,
-PickFolderScreen {
+FontsScreen {
   align: center middle;
 
   Container {
@@ -125,8 +124,7 @@ PickFolderScreen {
   }
 }
 
-EditScreen,
-PickFolderScreen {
+EditScreen {
   Container {
     height: auto;
     padding: 1;
@@ -209,20 +207,5 @@ ProgressBarScreen {
 
   Bar {
     width: 50;
-  }
-}
-
-PickFolderScreen {
-  Container {
-    Input {
-      width: 1fr;
-    }
-
-    #folder-row {
-      Button {
-        min-width: 10;
-        margin-left: 1;
-      }
-    }
   }
 }
