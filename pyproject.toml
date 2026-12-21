@@ -5,12 +5,12 @@ description = "A tool for managing MKV files"
 authors = [{ name = "xMohnad" }]
 
 dependencies = [
-  "fonttools>=4.63.0",
-  "platformdirs>=4.11.0",
-  "pymkv2>=2.1.1",
-  "textual>=2.1.2",
+  "fonttools>=4.65.0",
+  "platformdirs>=4.12.4",
+  "pymkv2>=2.4.1",
+  "textual>=8.2.8",
   "textual_fspicker>=1.1.0",
-  "typing_extensions>=4.12.0",
+  "typing_extensions>=4.16.0",
 ]
 
 readme = "README.md"
@@ -41,13 +41,13 @@ Issues = "https://github.com/xMohnad/Inkr/issues"
 managed = true
 
 [dependency-groups]
-dev = ["textual-dev>=1.7.0"]
+dev = ["textual-dev>=1.8.0"]
 
 [tool.hatch.metadata]
 allow-direct-references = true
 
 [build-system]
-requires = ["uv_build>=0.11.30,<0.12"]
+requires = ["uv_build>=0.14.0,<0.15"]
 build-backend = "uv_build"
 
 [tool.hatch.build.targets.wheel]
