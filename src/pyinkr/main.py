@@ -5,11 +5,10 @@ from typing import TYPE_CHECKING, ClassVar
 from textual import work
 from textual.app import App, SystemCommand
 from textual.worker import get_current_worker
-from textual_fspicker import FileOpen
+from textual_fspicker import FileOpen, SelectDirectory
 from typing_extensions import override
 
 from pyinkr import fonts
-from pyinkr.dialogs import PickFolderScreen
 from pyinkr.screen import HomeScreen, MkvManagScreen
 from pyinkr.services import MkvService
 from pyinkr.settings import Settings
@@ -89,8 +88,8 @@ class Inkr(App[None]):
     async def action_fonts_folder(self) -> None:
         """Pick fonts folder."""
         if path := await self.push_screen_wait(
-            PickFolderScreen(
-                self.settings.fonts_folder,
+            SelectDirectory(
+                self.settings.fonts_folder or ".",
                 "Fonts Folder",
             )
         ):
