@@ -29,7 +29,7 @@ class Inkr(App[None]):
 
     mkv: MkvService  # pyright: ignore[reportUninitializedInstanceVariable]
     settings: Settings  # pyright: ignore[reportUninitializedInstanceVariable]
-    font_faces: list[fonts.FontFile]  # pyright: ignore[reportUninitializedInstanceVariable]
+    font_library: fonts.FontLibrary  # pyright: ignore[reportUninitializedInstanceVariable]
 
     def on_mount(self) -> None:
         """Install the manager screen."""
@@ -104,24 +104,24 @@ class Inkr(App[None]):
 
     @work(exclusive=True, thread=True, group="faces")
     def scan_font_faces(self, directory: Path | None = None) -> None:
-        """Scan a folder for font faces and store them in `font_faces`.
+        """Scan a folder for font faces and store them in `font_library`.
 
         Args:
             directory: Folder to scan. Defaults to the saved fonts folder.
         """
         directory = directory or self.settings.fonts_folder_path
         if directory and directory.is_dir():
-            faces = fonts.scan_font_faces(directory)
+            library = fonts.FontLibrary.scan(directory)
             if get_current_worker().is_cancelled:
                 return
-            self.font_faces = faces
-            self.log.debug(f"Found {len(self.font_faces)} font faces")
+            self.font_library = library
+            self.log.debug(f"Found {len(self.font_library)} font faces")
 
     def on_load(self) -> None:
         """Initialize app state before it starts."""
         self.settings = Settings.load()
         self.theme = self.settings.theme
-        self.font_faces = []
+        self.font_library = fonts.FontLibrary()
 
     def on_ready(self) -> None:
         """Run startup tasks once the app is ready."""
