@@ -11,8 +11,6 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, DataTable, Footer, Header, Input, Label, ProgressBar, Static
 from typing_extensions import override
 
-from pyinkr import fonts
-
 if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import ClassVar
@@ -20,6 +18,7 @@ if TYPE_CHECKING:
     from textual.app import ComposeResult
     from textual.binding import BindingType
 
+    from pyinkr import fonts
     from pyinkr.main import Inkr
 
 
@@ -199,19 +198,18 @@ class FontsScreen(ModalScreen[None]):
         self._info: fonts.SubtitleFontInfo = info
         self._attach_font: Callable[[Path, str], object] = attach
         self._title: str = title
-        self._usages: list[fonts.FontUsage] = sorted(info.usages, key=lambda u: (u.name.lower(), u.weight, u.italic))
 
     @override
     def compose(self) -> ComposeResult:
         yield Header()
         with Container(id="fonts-container") as container:
             container.border_title = self._title
-            container.border_subtitle = f"{len(self._info.usages)} variant(s)"
+            container.border_subtitle = f"{len(self._info)} variant(s)"
             if self._info.has_embedded_fonts:
                 yield Static("This subtitle already embeds its own fonts.", id="fonts-note")
-            if not self.app.font_faces:
+            if not self.app.font_library:
                 yield Static("No fonts folder set. Use the command palette → Fonts Folder.", id="fonts-note")
-            if self._usages:
+            if self._info.usages:
                 yield DataTable(id="fonts-table", cursor_type="row", zebra_stripes=True)
             else:
                 with Center(), Middle():
@@ -220,11 +218,11 @@ class FontsScreen(ModalScreen[None]):
 
     def on_mount(self) -> None:
         """Populate the table once mounted."""
-        if usages := self._usages:
+        if self._info.usages:
             table = self.query_one("#fonts-table", DataTable)
             table.add_columns("Font", "Style")
             table.add_column("Status", key="status")
-            for i, usage in enumerate(usages):
+            for i, usage in enumerate(self._info):
                 table.add_row(usage.name, self._style_label(usage), "-", key=str(i))
 
     @staticmethod
@@ -241,8 +239,8 @@ class FontsScreen(ModalScreen[None]):
         table = self.query_one("#fonts-table", DataTable)
         attached_names: set[str] = {Path(n.file_path).name for n in self.app.mkv.attachments}
 
-        for i, usage in enumerate(self._usages):
-            match = fonts.find_best_match(usage, self.app.font_faces)
+        for i, usage in enumerate(self._info):
+            match = self.app.font_library.match(usage)
             if not match:
                 status = Text("Not Found", style="bold red")
             elif match.path.name in attached_names:
@@ -257,6 +255,6 @@ class FontsScreen(ModalScreen[None]):
     @override
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
         """Disable importing when there is nothing to import from or to."""
-        if action == "import" and not (self.app.font_faces and self._usages):
+        if action == "import" and not (self.app.font_library and self._info.usages):
             return None
         return True
